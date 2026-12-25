@@ -1,0 +1,56 @@
+# Written by twoblinks' release job: changes here are lost. That job pushes
+# a new version to the branch `next`, and to `main` once these jobs passed.
+# They have no secrets. .github/checks/<program>.json names them.
+name: Check
+
+on:
+  push:
+    branches: [next]
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    name: list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      brew: ${{ steps.list.outputs.brew }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: list
+        run: |
+          shopt -s nullglob
+          list=$(jq -cn '[inputs.brew[]]' .github/checks/*.json < /dev/null)
+          echo "brew=$list" >> "$GITHUB_OUTPUT"
+
+  brew:
+    name: ${{ matrix.check.name }}
+    needs: list
+    if: needs.list.outputs.brew != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        check: ${{ fromJSON(needs.list.outputs.brew) }}
+    runs-on: ${{ matrix.check.runner }}
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      PROGRAM: ${{ matrix.check.program }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # This commit as the tap, where `brew tap` would put it.
+      - run: |
+          # On Linux it is there, but not on the PATH.
+          brew=$(command -v brew || echo /home/linuxbrew/.linuxbrew/bin/brew)
+          taps=$("$brew" --repository)/Library/Taps/twoblinks
+          mkdir -p "$taps"
+          cp -R . "$taps/homebrew-tap"
+          "$brew" install --formula "twoblinks/tap/$PROGRAM"
+          "$brew" test "twoblinks/tap/$PROGRAM"

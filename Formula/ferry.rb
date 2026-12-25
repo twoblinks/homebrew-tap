@@ -1,0 +1,58 @@
+# Written by twoblinks' release job for each version: changes here are lost.
+class Ferry < Formula
+  desc "Messages and shared folders between your own devices, peer to peer"
+  homepage "https://dl.two-blinks.net/ferry/"
+  version "0.2.0"
+  # PolyForm Internal Use 1.0.0 or PolyForm Strict 1.0.0, which SPDX does not list.
+  license :cannot_represent
+
+  on_macos do
+    url "https://github.com/twoblinks/pkgs/releases/download/ferry-0.2.0/Ferry-0.2.0.tar.gz"
+    sha256 "2508157337433a0694043944393361b9ead7f8254e5bf7d3af7bdb7c6056109f"
+
+    depends_on arch: :arm64
+    depends_on macos: :sonoma
+  end
+
+  on_linux do
+    url "https://github.com/twoblinks/pkgs/releases/download/ferry-0.2.0/ferry-0.2.0-x86_64-linux.tar.gz"
+    sha256 "f9f94bbc64e3b0cb46bca4a66dc144edd1b0a8fee33f43e0ff48548c968ac42a"
+
+    depends_on arch: :x86_64
+  end
+
+  # The files stay as they were signed.
+  preserve_rpath
+
+  def install
+    if OS.mac?
+      # Homebrew has entered the archive's one directory, the app.
+      app = prefix/"Ferry.app"
+      app.install "Contents"
+      bin.write_exec_script app/"Contents/MacOS/ferry"
+    else
+      # The libraries in lib/ are for this program alone: Homebrew must not
+      # link them beside its own.
+      share.install Dir["share/{applications,icons}"]
+      prefix.install "LICENSE.txt", "licenses.txt"
+      libexec.install Dir["*"]
+      bin.install_symlink libexec/"bin/ferry"
+      Dir[share/"applications/*.desktop"].each do |entry|
+        inreplace entry, /^Exec=ferry\b/, "Exec=#{opt_bin}/ferry"
+      end
+    end
+  end
+
+  def caveats
+    return unless OS.mac?
+
+    <<~EOS
+      To have Ferry among your apps:
+        mkdir -p ~/Applications && ln -s "$(brew --prefix)/opt/ferry/Ferry.app" ~/Applications/
+    EOS
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/ferry --version")
+  end
+end
