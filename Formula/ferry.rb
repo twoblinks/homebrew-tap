@@ -2,21 +2,21 @@
 class Ferry < Formula
   desc "Messages and shared folders between your own devices, peer to peer"
   homepage "https://dl.two-blinks.net/ferry/"
-  version "0.2.1"
+  version "0.2.2"
   # PolyForm Internal Use 1.0.0 or PolyForm Strict 1.0.0, which SPDX does not list.
   license :cannot_represent
 
   on_macos do
-    url "https://github.com/twoblinks/pkgs/releases/download/ferry-0.2.1/Ferry-0.2.1.tar.gz"
-    sha256 "d39889c4c8a66bb7115f21f36f54f07203a2a4d698b52f2648416e82573fc743"
+    url "https://github.com/twoblinks/pkgs/releases/download/ferry-0.2.2/Ferry-0.2.2.tar.gz"
+    sha256 "6e304fd80ab870b39db910b5f852e7467ec9bcc80af789aa2dfd553266ae7092"
 
     depends_on arch: :arm64
     depends_on macos: :sonoma
   end
 
   on_linux do
-    url "https://github.com/twoblinks/pkgs/releases/download/ferry-0.2.1/ferry-0.2.1-x86_64-linux.tar.gz"
-    sha256 "29ac207529fda3ee09a3c225f6144c974b5fb255255e9fbf412960e63eead4ff"
+    url "https://github.com/twoblinks/pkgs/releases/download/ferry-0.2.2/ferry-0.2.2-x86_64-linux.tar.gz"
+    sha256 "f71b0ef01dc56af3ebd661be6800ffcb6c498e6d1e55bc5d533b0d63b83ea82d"
 
     depends_on arch: :x86_64
   end
