@@ -1,6 +1,6 @@
 # Written by twoblinks' release job for each version: changes here are lost.
 class Ferry < Formula
-  desc "Messages and shared folders between your own devices, peer to peer"
+  desc "Shared folders between your own devices, peer to peer"
   homepage "https://dl.two-blinks.net/ferry/"
   version "0.2.2"
   # PolyForm Internal Use 1.0.0 or PolyForm Strict 1.0.0, which SPDX does not list.
