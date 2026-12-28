@@ -3,13 +3,13 @@
     {
       "name": "ferry: brew on macOS",
       "program": "ferry",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "runner": "macos-15"
     },
     {
       "name": "ferry: brew on Linux",
       "program": "ferry",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "runner": "ubuntu-24.04"
     }
   ]
